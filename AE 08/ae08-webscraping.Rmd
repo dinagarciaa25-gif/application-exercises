@@ -1,6 +1,6 @@
 ---
 title: "AE 08 - Web Scraping: Books & Quotes"
-author: "Your Name"
+author: "Dina Alarcon"
 date: "`r Sys.Date()`"
 output: 
   html_document:
@@ -143,11 +143,9 @@ Before we code, let's understand the webpage structure.
 
 **Your answer:**
 
--   Book titles are in: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
--   Prices are in: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
-
--   Star ratings are in: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+- Book titles are in: the `title` attribute of the `<a>` tag inside `<h3>`.
+- Prices are in: the visible text of the `<p class="price_color">` element.
+- Star ratings are in: the `class` attribute of the rating paragraph, such as `class="star-rating Three"`.
 
 **Hint:** Look closely at the title on the `<a>` tag versus the visible text inside it. Also notice: the star rating isn't in any visible text at all - where does the number of stars actually live?
 
@@ -187,11 +185,10 @@ head(books)
 nrow(books)  # Should be 20
 ```
 
-**How many books did you successfully scrape?** \_\_\_\_\_\_
+**How many books did you successfully scrape?** 6
 
-**What is the title of the first book on the page?** \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+**What is the title of the first book on the page?** A Light in the Attic_
 
-------------------------------------------------------------------------
 
 ### Exercise 3: Understanding the Code
 
@@ -203,9 +200,8 @@ Let's break down what the books script does:
 page <- read_html("https://books.toscrape.com/")
 ```
 
-**Your answer:**
+**Your answer:** read_html() reads the HTML from the Books to Scrape homepage and stores it in page so we can pull information from it.
 
-------------------------------------------------------------------------
 
 **Task 3.2:** Explain what the pipe `%>%` does in this code:
 
@@ -215,17 +211,15 @@ titles <- page %>%
   html_attr("title")
 ```
 
-**Your answer:**
+**Your answer:** The pipe %>% passes the result of each step to the next step. It starts with page, finds the links for the books, and then gets the title attribute from each link.
 
-------------------------------------------------------------------------
 
 **Task 3.3:** Why do we pull the `title` *attribute* instead of just using `html_text()` on the link?
 
 **Hint:** Compare the visible text "A Light in the ..." to the `title="A Light in the Attic"` attribute in the HTML above.
 
-**Your answer:**
+**Your answer:** The title attribute has the full book title. html_text() would return the visible link text, which can be shortened with an ellipsis.
 
-------------------------------------------------------------------------
 
 **Task 3.4:** The star rating extraction pulls a CSS *class name*, not visible text, and then has to translate a word into a number:
 
@@ -245,11 +239,7 @@ ratings <- page %>%
 
 **Why does the site encode the rating in a class name (e.g., `"star-rating Three"`) instead of just writing "3 stars" as text somewhere on the page?**
 
-**Your answer:**
-
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
+**Your answer:** The website uses the rating class to tell its CSS how many stars to fill in. For example, star-rating Three tells it to display three filled stars.
 
 ### Exercise 4: Verify Your Data
 
@@ -266,19 +256,17 @@ books %>%
 # Check for missing values
 books %>%
   summarise(
-    missing_titles  = sum(is.na(___)),
-    missing_prices  = sum(is.na(___)),
-    missing_ratings = sum(is.na(___))
+    missing_titles = sum(is.na(title)),
+    missing_prices = sum(is.na(price)),
+    missing_ratings = sum(is.na(rating))
   )
 ```
 
-**How many missing values do you have?** \_\_\_\_\_\_\_
+**How many missing values do you have?** 0
 
 **If you have missing values, what might have gone wrong?**
 
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
+Missing values could happen if I used the wrong attribute or if the website changed its HTML. They could also happen if a price could not be converted to a number or if a rating word did not match one of the five expected values.
 
 ------------------------------------------------------------------------
 
@@ -302,17 +290,15 @@ This is similar to books, but with some key differences:
 
 **Your answer:**
 
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
+Each quote is inside a <div class="quote">. The quote and author are stored as visible text, and each quote can have several tag links grouped together. On the books page, each book is inside an <article class="product_pod">, the full title is stored in a title attribute, and the star rating is stored in a class attribute.
 
 **Task 5.3:** Note the CSS selectors you'll need for:
 
--   Quote text: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+-   Quote text:.text
 
--   Author name: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+-   Author name: .author
 
--   Tags: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+-   Tags: .tags .tag
 
 ------------------------------------------------------------------------
 
@@ -333,21 +319,21 @@ This is similar to books, but with some key differences:
 
 **Author #1:**
 
--   Name: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
--   Born date: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
--   Born location: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+-   Name: 	Albert Einstein
+-   Born date: March 14, 1879
+-   Born location: Ulm, Germany
 
 **Author #2:**
 
--   Name: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
--   Born date: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
--   Born location: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+-   Name: J.K. Rowling
+-   Born date: July 31, 1965
+-   Born location: Yate, South Gloucestershire, England, The United Kingdom
 
 **Author #3:**
 
--   Name: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
--   Born date: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
--   Born location: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+-   Name: Albert Einstein
+-   Born date: March 14, 1879
+-   Born location: Ulm, Germany
 
 **Task 6.4:** Add this information to your script using indexing:
 
@@ -365,23 +351,19 @@ quotes$author_born_location[1] <- "in Ulm, Germany"  # Replace with actual locat
 
 **Your answer:**
 
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
+I use quotes$author_born_date[1] to fill in one cell in the existing quotes data frame. This keeps the birth date in the same row as the quote and its author.
 
 **Task 7.2:** What does the `[1]` mean in `quotes$author_born_date[1]`?
 
 **Your answer:**
 
-------------------------------------------------------------------------
+[1] selects the first value in the author_born_date column, which belongs to the first quote.
 
 **Task 7.3:** How would you add information for the 7th quote's author?
 
 **Your answer:**
 
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
+I would use [7] in both columns to add the birth date and birthplace to the seventh quote’s row.
 
 ## Part 3: Comparing Approaches
 
@@ -390,36 +372,27 @@ quotes$author_born_location[1] <- "in Ulm, Germany"  # Replace with actual locat
 **Task 8.1:** Compare the two scripts. What was easier/harder in the quotes script?
 
 **Easier in quotes:**
-
-------------------------------------------------------------------------
+The quote text and author names were easier to get because both were visible text that I could pull with html_text(). For the books, I had to read HTML attributes for the full titles and ratings and clean the prices before converting them to numbers.
 
 **Harder in quotes:**
 
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
+The tags were harder because each quote could have a different number of them. I had to collect the tags one quote at a time and combine them into one string. I also had to look up the authors’ birth information and enter it in the correct rows.
 
 **Task 8.2:** Why did we need to loop over each quote individually (`map_chr()` per `.quote` node) to get the tags, instead of just scraping "all the tags" on the page in one shot the way we scraped "all the titles" on the books page?
 
 **Your answer:**
 
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
+Each book has one title, so scraping all the titles at once gives one value per book. Quotes can have several tags, so scraping all the tags at once gives one long list that doesn’t line up with the quote rows. Using map_chr() keeps each quote’s tags together and gives one string per quote.
 
 **Task 8.3:** Looking at the complete scripts (`03-books-scraping-complete.R` and `04-quotes-scraping-complete.R`), check your work. Did you get the CSS selectors correct?
 
 **What I got right:**
 
-------------------------------------------------------------------------
+My selectors for the book titles, prices, and ratings matched the completed books script. My selectors for the quote text, authors, and quote containers also matched the completed quotes script.
 
 **What I need to fix:**
 
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
+I used .tags .tag for the quote tags. To match the completed script exactly, I can use .tags a.tag to select the tag links.
 
 ## Part 4: Exploring the Data
 
@@ -434,36 +407,32 @@ books %>%
   count(rating, sort = TRUE)
 ```
 
-**Answer:** A \_\_\_\_\_\_-star rating is the most common.
+**Answer:** A 1-star rating is the most common.
 
 **Task 9.2:** What's the average price of the books on this page?
 
 ```{r avg-price}
 books %>%
-  summarise(avg_price = mean(___))
+  summarise(avg_price = mean(price))
 ```
 
-**Answer:** The average price is £\_\_\_\_\_\_
+**Answer:** The average price is £38.04
 
 **Task 9.3:** Create a visualization showing price by star rating:
 
 ```{r price-by-rating}
-ggplot(books, aes(x = ___, y = ___, group = ___)) +
+ggplot(books, aes(x = rating, y = price, group = rating)) +
   geom_boxplot() +
   labs(
-    title = "___",
-    x = "___",
-    y = "___"
+    title = "Book Prices by Star Rating",
+    x = "Star Rating",
+    y = "Price (£)"
   )
 ```
 
 **What pattern do you see (or not see)? Why might that make sense given how this site was built?**
 
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
+I don’t see a consistent relationship between star rating and price. The 3-star books had the highest median price at about £52, while the 4-star books had the lowest at about £28. The price ranges also overlap across ratings. This makes sense because the website randomly assigned the prices and ratings for scraping practice.
 
 ### Exercise 10: Quote Analysis
 
@@ -473,7 +442,7 @@ ggplot(books, aes(x = ___, y = ___, group = ___)) +
 nrow(quotes)
 ```
 
-**Answer:** \_\_\_\_\_\_ quotes
+**Answer:** 10 quotes
 
 **Task 10.2:** Which author appears most often on this page?
 
@@ -482,17 +451,13 @@ quotes %>%
   count(author, sort = TRUE)
 ```
 
-**Answer:** \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_ appears most often, with \_\_\_\_\_\_ quotes.
+**Answer:** Albert Einstein appears most often, with 3 quotes.
 
 **Task 10.3:** Based on the 3 authors where you added birth information, what time periods or places seem represented?
 
 **Your answer:**
 
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
+The first three quotes represent two authors. Albert Einstein, who appears twice, was born in Germany in 1879, and J.K. Rowling was born in England in 1965. The birth information represents the late 1800s and the mid-1900s.
 
 ## Part 5: Reflection on Web Scraping
 
@@ -501,50 +466,31 @@ quotes %>%
 **Task 11.1:** What was the most challenging part of this exercise?
 
 **Your answer:**
-
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
+The hardest part for me was figuring out which line of HTML to use when I clicked Inspect on the quotes page. There were several elements inside each quote, so at first I had trouble telling which one contained the quote text, the author’s name, or the tags. Looking at the class names helped me figure out which selectors to use.
 
 **Task 11.2:** Why is it important to check a website's `robots.txt` file before scraping?
 
 **Hint:** Try visiting <https://books.toscrape.com/robots.txt> and <https://quotes.toscrape.com/robots.txt>. Both return a "Not Found" (404) page. What does that tell you about whether scraping is restricted here, versus on a real commercial site?
 
 **Your answer:**
-
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
+A robots.txt file can tell automated crawlers which parts of a website they’re asked to avoid. Both practice sites returned a 404 for that file, so I didn’t find any crawler instructions there. On a commercial site, I would also check its terms before scraping because the absence of that file doesn’t give permission by itself.
 
 **Task 11.3:** What are some situations where web scraping might NOT be appropriate or legal?
 
 **Your answer:**
-
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
+Scraping might be inappropriate if it collects private information without permission, tries to access content behind a login without authorization, or sends enough requests to disrupt the website. I would also check whether I have permission to reuse or republish the content I collect.
 
 **Task 11.4:** If Books to Scrape changed their website design tomorrow, what would happen to your scraping code?
 
 **Your answer:**
 
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
+If the site changes its HTML structure or class names, my CSS selectors could stop finding the right elements. I would inspect the page again, update the selectors, and check that the script still returns the expected rows and columns.
 
 **Task 11.5:** Why might an API (Application Programming Interface) be preferable to web scraping?
 
 **Your answer:**
 
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
+An API can provide structured data directly, often in a format like JSON. That makes it easier to extract the fields I need, and the code is less likely to break when the website changes how a page looks.
 
 ## Part 6: Challenge (Optional)
 
@@ -554,23 +500,60 @@ quotes %>%
 
 **Task 12.1:** Inspect the "next" link at the bottom of the books homepage. What CSS selector would you use to grab its `href`?
 
-**Selector:** \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+**Selector:** .next a
 
 ------------------------------------------------------------------------
 
 **Task 12.2:** Write code to scrape page 2 as well, and combine it with your page 1 data using `bind_rows()`:
 
 ```{r challenge-scrape}
-# Your code here
+books_page1 <- read_html("https://books.toscrape.com/")
+
+next_link <- books_page1 %>%
+  html_nodes(".next a") %>%
+  html_attr("href")
+
+page2 <- read_html(paste0("https://books.toscrape.com/", next_link))
+
+titles2 <- page2 %>%
+  html_nodes(".product_pod h3 a") %>%
+  html_attr("title")
+
+prices2 <- page2 %>%
+  html_nodes(".price_color") %>%
+  html_text() %>%
+  str_remove("£") %>%
+  as.numeric()
+
+ratings2 <- page2 %>%
+  html_nodes(".product_pod p.star-rating") %>%
+  html_attr("class") %>%
+  str_remove("star-rating ") %>%
+  case_match(
+    "One" ~ 1,
+    "Two" ~ 2,
+    "Three" ~ 3,
+    "Four" ~ 4,
+    "Five" ~ 5
+  )
+
+books_page2 <- tibble(
+  title = titles2,
+  price = prices2,
+  rating = ratings2
+) %>%
+  mutate(rank = row_number() + nrow(books)) %>%
+  relocate(rank, .before = title)
+
+books_all <- bind_rows(books, books_page2)
+nrow(books_all)
 ```
 
 **Task 12.3:** How many total books do you now have across both pages?
 
 **Your answer:**
 
-------------------------------------------------------------------------
-
-------------------------------------------------------------------------
+I have 40 books total across both pages, with 20 books from each page.
 
 ## Knit and Submit
 

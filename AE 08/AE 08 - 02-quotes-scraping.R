@@ -11,18 +11,18 @@ library(rvest)
 
 # 2. Read the HTML page --------------------------------------
 # Hint: the site is https://quotes.toscrape.com/
-page <- read_html("___")
+page <- read_html("https://quotes.toscrape.com/")
 
 # 3. Extract quote text -----------------------------------------
 # Hint: quote text lives in .text
 quote_text <- page %>%
-  html_nodes("___") %>%
+  html_nodes(".text") %>%
   html_text()
 
 # 4. Extract authors --------------------------------------------
 # Hint: author names live in .author
 author <- page %>%
-  html_nodes("___") %>%
+  html_nodes(".author") %>%
   html_text()
 
 # 5. Extract tags -------------------------------------------------
@@ -36,21 +36,21 @@ author <- page %>%
 # We use purrr::map_chr() to apply a function to each .quote node
 # one at a time.
 quote_nodes <- page %>%
-  html_nodes("___")
+  html_nodes(".quote")
 
 tags <- quote_nodes %>%
   map_chr(function(q) {
     q %>%
-      html_nodes("___") %>%   # tags nested INSIDE this one quote
+      html_nodes(".tags .tag") %>%   # tags nested INSIDE this one quote
       html_text() %>%
-      paste(collapse = "___")
+      paste(collapse = "paste(collapse = ", ")")
   })
 
 # 6. Combine into a data frame -------------------------------------
 quotes <- tibble(
-  quote_text = ___,
-  author     = ___,
-  tags       = ___
+  quote_text = quote_text,
+  author     = author,
+  tags       =tags
 )
 
 # 7. Add rank numbers -----------------------------------------------
@@ -69,14 +69,14 @@ quotes <- quotes %>%
 # Visit each author's "(about)" page linked under their quote and
 # fill in what you find. Example format shown below - replace with
 # YOUR three authors' real info.
-quotes$author_born_date[1]     <- "___"
-quotes$author_born_location[1] <- "___"
+quotes$author_born_date[1] <- "March 14, 1879"
+quotes$author_born_location[1] <- "in Ulm, Germany"
 
-quotes$author_born_date[2]     <- "___"
-quotes$author_born_location[2] <- "___"
+quotes$author_born_date[2] <- "July 31, 1965"
+quotes$author_born_location[2] <- "in Yate, South Gloucestershire, England, The United Kingdom"
 
-quotes$author_born_date[3]     <- "___"
-quotes$author_born_location[3] <- "___"
+quotes$author_born_date[3] <- "March 14, 1879"
+quotes$author_born_location[3] <- "in Ulm, Germany"
 
 # 10. Check your work --------------------------------------------------
 head(quotes)

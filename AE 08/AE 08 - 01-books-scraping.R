@@ -11,22 +11,22 @@ library(rvest)
 
 # 2. Read the HTML page --------------------------------------
 # Hint: the site is https://books.toscrape.com/
-page <- read_html("___")
+page <- read_html("https://books.toscrape.com/")
 
 # 3. Extract titles -------------------------------------------
 # Hint: titles live in the `title` ATTRIBUTE of the <a> tag
 #       inside .product_pod h3 - the visible text is truncated!
 titles <- page %>%
-  html_nodes("___") %>%
-  html_attr("___")
+  html_nodes(".product_pod h3 a") %>%
+  html_attr("title")
 
 # 4. Extract prices ---------------------------------------------
 # Hint: prices are in .price_color as visible text like "£51.77"
 # You'll need to remove the £ sign before converting to numeric
 prices <- page %>%
-  html_nodes("___") %>%
+  html_nodes(".price_color") %>%
   html_text() %>%
-  str_remove("___") %>%
+  str_remove("£") %>%
   as.numeric()
 
 # 5. Extract star ratings -----------------------------------------
@@ -38,22 +38,22 @@ prices <- page %>%
 #   c) remove the text "star-rating " to leave just the word (e.g. "Three")
 #   d) use case_match() to turn the word into a number
 ratings <- page %>%
-  html_nodes("___") %>%
-  html_attr("___") %>%
-  str_remove("___") %>%
+  html_nodes(".product_pod p.star-rating") %>%
+  html_attr("class") %>%
+  str_remove("star-rating ") %>%
   case_match(
-    "One"   ~ ___,
-    "Two"   ~ ___,
-    "Three" ~ ___,
-    "Four"  ~ ___,
-    "Five"  ~ ___
+    "One"   ~ 1,
+    "Two"   ~ 2,
+    "Three" ~ 3,
+    "Four"  ~ 4,
+    "Five"  ~ 5
   )
 
 # 6. Combine into a data frame -------------------------------------
 books <- tibble(
-  title  = ___,
-  price  = ___,
-  rating = ___
+  title  = titles,
+  price  = prices,
+  rating = ratings
 )
 
 # 7. Add rank numbers -----------------------------------------------
