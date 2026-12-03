@@ -1,6 +1,6 @@
 ---
 title: "AE 09 - The Office - Predicting IMDB Ratings"
-author: "Your Name"
+author: "Dina Alarcon"
 date: "`r Sys.Date()`"
 output: 
   html_document:
@@ -116,26 +116,22 @@ Calculate the percentage of lines spoken by Jim, Pam, Michael, and Dwight for ea
 **Why?** These are main characters, and the amount they speak might relate to episode ratings.
 
 **Task 1.1:** Create a dataset with line percentages.
-```{r lines, eval=FALSE}
-# Remember to change eval=FALSE to eval=TRUE!
-
+```{r lines, eval=TRUE}
 office_lines <- theoffice %>%
-  # Group by season and episode
-  group_by(___, ___) %>%
-  # Calculate total lines per episode and lines by main characters
+  group_by(season, episode) %>%
   summarise(
     total_lines = n(),
-    jim_lines = sum(character == "___"),
-    pam_lines = sum(character == "___"),
-    michael_lines = sum(character == "___"),
-    dwight_lines = sum(character == "___")
+    jim_lines = sum(character == "Jim", na.rm = TRUE),
+    pam_lines = sum(character == "Pam", na.rm = TRUE),
+    michael_lines = sum(character == "Michael", na.rm = TRUE),
+    dwight_lines = sum(character == "Dwight", na.rm = TRUE),
+    .groups = "drop"
   ) %>%
-  # Calculate percentages
   mutate(
-    jim_pct = ___ / total_lines,
-    pam_pct = ___ / total_lines,
-    michael_pct = ___ / total_lines,
-    dwight_pct = ___ / total_lines
+    jim_pct = jim_lines / total_lines,
+    pam_pct = pam_lines / total_lines,
+    michael_pct = michael_lines / total_lines,
+    dwight_pct = dwight_lines / total_lines
   )
 
 office_lines
@@ -149,15 +145,13 @@ office_lines
 - `n()` gives total number of rows (lines) in each group
 
 **Task 1.2:** Which episode has the highest percentage of Michael lines?
-```{r highest-michael, eval=FALSE}
-# Remember to change eval=FALSE to eval=TRUE!
-
+```{r highest-michael, eval=TRUE}
 office_lines %>%
-  arrange(desc(___)) %>%
-  select(season, episode, ___)
+  arrange(desc(michael_pct)) %>%
+  select(season, episode, michael_pct)
 ```
 
-**Your answer:** Season ___, Episode ___
+**Your answer:** Season 1, Episode 5
 
 ---
 
@@ -168,22 +162,21 @@ Identify episodes that touch on Halloween, Valentine's Day, and Christmas.
 **Why?** Special holiday episodes might have different ratings patterns.
 
 **Task 2.1:** Search episode text for holiday keywords.
-```{r special-episodes, eval=FALSE}
+```{r special-episodes, eval=TRUE}
 # Remember to change eval=FALSE to eval=TRUE!
 
 office_episodes <- theoffice %>%
   group_by(season, episode) %>%
   summarise(
-    # Check if text contains holiday keywords (case-insensitive)
-    halloween = sum(str_detect(str_to_lower(text), "___")) > 0,
-    valentine = sum(str_detect(str_to_lower(text), "___")) > 0,
-    christmas = sum(str_detect(str_to_lower(text), "___")) > 0
+    halloween = sum(str_detect(str_to_lower(text), "halloween"), na.rm = TRUE) > 0,
+    valentine = sum(str_detect(str_to_lower(text), "valentine"), na.rm = TRUE) > 0,
+    christmas = sum(str_detect(str_to_lower(text), "christmas"), na.rm = TRUE) > 0,
+    .groups = "drop"
   ) %>%
-  # Convert TRUE/FALSE to 1/0
   mutate(
-    halloween = as.numeric(___),
-    valentine = as.numeric(___),
-    christmas = as.numeric(___)
+    halloween = as.numeric(halloween),
+    valentine = as.numeric(valentine),
+    christmas = as.numeric(christmas)
   )
 
 office_episodes
@@ -198,22 +191,22 @@ office_episodes
 - `as.numeric(TRUE)` = 1, `as.numeric(FALSE)` = 0
 
 **Task 2.2:** How many episodes mention each holiday?
-```{r count-holidays, eval=FALSE}
+```{r count-holidays, eval=TRUE}
 # Remember to change eval=FALSE to eval=TRUE!
 
 office_episodes %>%
   summarise(
-    halloween_episodes = sum(___),
-    valentine_episodes = sum(___),
-    christmas_episodes = sum(___)
+    halloween_episodes = sum(halloween),
+    valentine_episodes = sum(valentine),
+    christmas_episodes = sum(christmas)
   )
 ```
 
 **Your answers:**
 
-Halloween episodes: _____
-Valentine episodes: _____
-Christmas episodes: _____
+Halloween episodes: 10
+Valentine episodes: 7
+Christmas episodes: 34
 
 ---
 
@@ -226,7 +219,7 @@ Put together a modeling dataset that includes features you've engineered. Also a
 **A note on the `michael` indicator:** `season <= 7` is a simplification, not an exact rule — Michael Scott actually leaves partway through season 7 (not at a season boundary) and briefly reappears in the season 9 finale. As you build this variable, think about what this approximation gets right, what it might get wrong, and whether a more precise version would change your results later on.
 
 **Task 3.1:** Get one row per episode with all features.
-```{r office-df, eval=FALSE}
+```{r office-df, eval=TRUE}
 # Remember to change eval=FALSE to eval=TRUE!
 
 # First, get the basic episode info (one row per episode)
@@ -241,12 +234,9 @@ office_info <- theoffice %>%
 
 # Join everything together
 office_df <- office_info %>%
-  # Join with line percentages
-  left_join(___, by = c("___", "___")) %>%
-  # Join with holiday indicators
-  left_join(___, by = c("___", "___")) %>%
-  # Add Michael indicator (1 if season <= 7, 0 otherwise)
-  mutate(michael = if_else(___ <= ___, 1, 0))
+  left_join(office_lines, by = c("season", "episode")) %>%
+  left_join(office_episodes, by = c("season", "episode")) %>%
+  mutate(michael = if_else(season <= 7, 1, 0))
 
 office_df
 ```
@@ -259,7 +249,7 @@ office_df
 - Michael left after season 7: `season <= 7`
 
 **Task 3.2:** Verify the dataset.
-```{r verify-office-df, eval=FALSE}
+```{r verify-office-df, eval=TRUE}
 # Remember to change eval=FALSE to eval=TRUE!
 
 # Check dimensions
@@ -274,14 +264,14 @@ office_df %>%
   count(season, michael)
 ```
 
-**How many episodes are in the dataset?** _____
+**How many episodes are in the dataset?** 186
 
-**Do seasons 1-7 have michael = 1?** _____
+**Do seasons 1-7 have michael = 1?** Yes
 
 **Task 3.3:** Revisit the note above about `season <= 7` as a stand-in for Michael's presence. Name one specific episode or situation where this indicator would be wrong, and briefly explain why.
 
 **Your answer:**
-
+Michael briefly returns in the Season 9 finale. The rule season <= 7 gives that episode a 0 even though he appears, so it misses his return.
 ___________________________________________________________________________
 
 ---
@@ -289,14 +279,12 @@ ___________________________________________________________________________
 ## Exercise 4: Split the Data
 
 Split the data into training (75%) and testing (25%).
-```{r split, eval=FALSE}
-# Remember to change eval=FALSE to eval=TRUE!
-
+```{r split, eval=TRUE}
 set.seed(1122)
 
-office_split <- initial_split(___, prop = ___)
-office_train <- training(___)
-office_test <- testing(___)
+office_split <- initial_split(ungroup(office_df), prop = 0.75)
+office_train <- training(office_split)
+office_test <- testing(office_split)
 
 # Check the split
 nrow(office_train)
@@ -309,20 +297,20 @@ nrow(office_test)
 - `training(office_split)`
 - `testing(office_split)`
 
-**Training set size:** _____ episodes
+**Training set size:** 139 episodes
 
-**Testing set size:** _____ episodes
+**Testing set size:** 47 episodes
 
 ---
 
 ## Exercise 5: Specify a Model
 
 Specify a linear regression model.
-```{r model, eval=FALSE}
+```{r model, eval=TRUE}
 # Remember to change eval=FALSE to eval=TRUE!
 
 office_mod <- linear_reg() %>%
-  set_engine("___")
+  set_engine("lm")
 ```
 
 **Hint:** Use `"lm"` as the engine for linear regression.
@@ -337,20 +325,15 @@ Create a recipe that:
 - Removes `air_date` as a predictor  
 - Uses `season` as a factor
 - Removes all zero variance predictors
-```{r recipe, eval=FALSE}
+```{r recipe, eval=TRUE}
 # Remember to change eval=FALSE to eval=TRUE!
 
-office_rec <- recipe(imdb_rating ~ ., data = ___) %>%
-  # Update role of episode_name (keep it but don't use as predictor)
-  update_role(___, new_role = "___") %>%
-  # Remove air_date
-  step_rm(___) %>%
-  # Convert season to factor
-  step_mutate(season = as.factor(___)) %>%
-  # Remove zero variance predictors
-  step_zv(___)
+office_rec <- recipe(imdb_rating ~ ., data = office_train) %>%
+  update_role(episode_name, new_role = "ID") %>%
+  step_rm(air_date) %>%
+  step_mutate(season = as.factor(season)) %>%
+  step_zv(all_predictors())
 
-# View the recipe
 office_rec
 ```
 
@@ -368,12 +351,12 @@ office_rec
 ## Exercise 7: Build a Workflow
 
 Build a workflow for fitting the model specified earlier and using the recipe you developed to preprocess the data.
-```{r workflow, eval=FALSE}
+```{r workflow, eval=TRUE}
 # Remember to change eval=FALSE to eval=TRUE!
 
 office_wflow <- workflow() %>%
-  add_model(___) %>%
-  add_recipe(___)
+  add_model(office_mod) %>%
+  add_recipe(office_rec)
 
 office_wflow
 ```
@@ -388,14 +371,14 @@ office_wflow
 ## Exercise 8: Fit the Model
 
 Fit the model to training data and interpret a couple of the slope coefficients.
-```{r fit, eval=FALSE}
+```{r fit, eval=TRUE}
 # Remember to change eval=FALSE to eval=TRUE!
 
 office_fit <- office_wflow %>%
-  fit(data = ___)
+  fit(data = office_train)
 
 # View the coefficients
-tidy(___)
+tidy(office_fit)
 ```
 
 **Hint:** Fit to `office_train`
@@ -404,19 +387,19 @@ tidy(___)
 
 **Task 8.1:** What is the coefficient for `michael`?
 
-**Your answer:** _____
+**Your answer:** NA
 
 **Interpretation:**
-
-Episodes with Michael Scott have an IMDB rating that is _____ points _________ (higher/lower) than episodes without him, on average, holding all else constant.
+The model cannot estimate a separate coefficient for michael because the indicator is entirely determined by season, which is already in the model. Episodes in Seasons 1–7 are coded 1, and episodes in Seasons 8–9 are coded 0.
 
 **Task 8.2:** What is the coefficient for `jim_pct`?
 
-**Your answer:** _____
+**Your answer:** 0.862
 
 **Interpretation:**
 
-For every 1 unit increase in the proportion of lines spoken by Jim, the IMDB rating _________ by _____ points, on average, holding all else constant.
+For every 1-unit increase in the proportion of lines spoken by Jim, the predicted IMDb rating increases by 0.862 points, holding the other predictors constant.
+
 
 ---
 
@@ -425,21 +408,19 @@ For every 1 unit increase in the proportion of lines spoken by Jim, the IMDB rat
 Perform 5-fold cross validation and view model performance metrics.
 
 **Why this matters:** A single train/test split gives you one RMSE estimate, and that estimate depends partly on which episodes happened to land in your test set. Cross-validation refits your model across 5 different folds and averages the results, giving you a more stable estimate of how well your model generalizes — and a sense of how much that estimate might vary. Keep this in mind for Exercise 10, where you'll compare a single test-set RMSE across two models.
-```{r cv, message=FALSE, eval=FALSE}
-# Remember to change eval=FALSE to eval=TRUE!
-
+```{r cv, message=FALSE, eval=TRUE}
 # Create folds
 set.seed(345)
-folds <- vfold_cv(___, v = ___)
+folds <- vfold_cv(office_train, v = 5)
 folds
 
 # Fit resamples
 set.seed(456)
-office_fit_rs <- ___ %>%
-  fit_resamples(___)
+office_fit_rs <- office_wflow %>%
+  fit_resamples(folds)
 
 # Collect metrics
-collect_metrics(___)
+collect_metrics(office_fit_rs)
 ```
 
 **Hints:**
@@ -451,18 +432,17 @@ collect_metrics(___)
 
 **Task 9.1:** What is the mean RMSE from cross-validation?
 
-**Your answer:** _____
+**Your answer:** 0.3574
 
 **Task 9.2:** What is the mean R-squared from cross-validation?
 
-**Your answer:** _____
+**Your answer:** 0.5973
 
 **Task 9.3:** What do these metrics tell you about model performance?
 
 **Your answer:**
 
-___________________________________________________________________________
-___________________________________________________________________________
+Across the five validation folds, the model had an average RMSE of about 0.36 IMDb rating points. The mean R-squared was about 0.60, which suggests that the predicted ratings tracked the actual ratings reasonably well across the validation folds.
 
 ---
 
@@ -473,16 +453,15 @@ Use your model to make predictions for the testing data and calculate the RMSE. 
 **Reminder — what is the "Old Model"?** It's the model from the cross-validation lesson, and it uses a different (simpler) set of features than the one you just built: `season`, `episode`, `total_votes`, and `air_date` (converted into a month indicator), with no dialogue-based features at all — no `michael`, `jim_pct`, or holiday indicators. As you compare the two models below, keep that feature difference in mind: it's the main thing that could explain why one outperforms the other.
 
 ### New Model
-```{r new-model, message=FALSE, eval=FALSE}
+```{r new-model, message=FALSE, eval=TRUE}
 # Remember to change eval=FALSE to eval=TRUE!
 
 # Make predictions on test data
-office_pred <- predict(___, ___) %>%
-  bind_cols(___)
+office_test_predictions <- predict(office_fit, new_data = office_test) %>%
+  bind_cols(office_test %>% select(imdb_rating))
 
-# Calculate RMSE
-office_pred %>%
-  rmse(truth = ___, estimate = ___)
+office_test_predictions %>%
+  rmse(truth = imdb_rating, estimate = .pred)
 ```
 
 **Hints:**
@@ -491,108 +470,95 @@ office_pred %>%
 - Bind predictions to `office_test`
 - RMSE: truth = `imdb_rating`, estimate = `.pred`
 
-**New model RMSE:** _____
+**New model RMSE:** 0.3998 IMDb rating points
 
 ### Old Model
-```{r old-model, eval=FALSE}
-# Remember to change eval=FALSE to eval=TRUE!
-
-# Specify old model
+```{r old-model, eval=TRUE}
 office_mod_old <- linear_reg() %>%
   set_engine("lm")
 
-# Create old recipe (simpler features)
-office_rec_old <- recipe(imdb_rating ~ season + episode + total_votes + air_date, 
-                         data = office_train) %>%
-  # Extract month of air_date
+office_rec_old <- recipe(
+  imdb_rating ~ season + episode + total_votes + air_date,
+  data = office_train
+) %>%
   step_date(air_date, features = "month") %>%
   step_rm(air_date) %>%
-  # Make dummy variables of month 
   step_dummy(contains("month")) %>%
-  # Remove zero variance predictors
   step_zv(all_predictors())
 
-# Create old workflow
 office_wflow_old <- workflow() %>%
-  add_model(___) %>%
-  add_recipe(___)
+  add_model(office_mod_old) %>%
+  add_recipe(office_rec_old)
 
-# Fit old model
 office_fit_old <- office_wflow_old %>%
-  fit(data = ___)
+  fit(data = office_train)
 
-# View coefficients
 tidy(office_fit_old)
 
-# Make predictions with old model
-office_pred_old <- predict(___, ___) %>%
-  bind_cols(___)
+office_pred_old <- predict(office_fit_old, new_data = office_test) %>%
+  bind_cols(office_test)
 
-# Calculate RMSE for old model
 office_pred_old %>%
-  rmse(truth = ___, estimate = ___)
+  rmse(truth = imdb_rating, estimate = .pred)
 ```
 
-**Old model RMSE:** _____
+**Old model RMSE:** 0.4031
 
 **Task 10.1:** Which model has better performance on the test set?
 
 **Your answer:**
 
-The ___________ model has better performance because _____________________
-___________________________________________________________________________
+The new model performed slightly better on the test set because its RMSE was 0.3998, compared with 0.4031 for the old model. The difference was only about 0.0033 IMDb rating points, so the two models performed very similarly on the same 47 episodes.
 
 **Task 10.2:** Why do you think one model performed better than the other?
 
 **Your answer:**
 
-___________________________________________________________________________
-___________________________________________________________________________
-___________________________________________________________________________
-
+The new model may have performed slightly better because it uses details about the episodes, such as how much each main character speaks and whether a holiday is mentioned. It also treats season as a category, which lets each season have its own effect on the predicted rating. Since several features changed and the RMSE difference was small, this comparison can’t tell us which change helped.
 ---
 
 ## Exercise 11: Challenge (Optional)
 
 **Task 11.1:** Create a visualization comparing predicted vs. actual ratings for the test set.
-```{r viz-predictions, eval=FALSE}
+```{r viz-predictions, eval=TRUE}
 # Your code here
+office_pred <- predict(office_fit, new_data = office_test) %>%
+  bind_cols(office_test)
+
 office_pred %>%
-  ggplot(aes(x = ___, y = ___)) +
+  ggplot(aes(x = imdb_rating, y = .pred)) +
   geom_point() +
   geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "red") +
   labs(
-    title = "Predicted vs. Actual IMDB Ratings",
+    title = "Predicted vs. Actual IMDb Ratings",
     x = "Actual Rating",
     y = "Predicted Rating"
   )
 ```
 
 **Task 11.2:** Which episodes did the model predict least accurately?
-```{r worst-predictions, eval=FALSE}
+```{r worst-predictions, eval=TRUE}
 office_pred %>%
   mutate(error = abs(imdb_rating - .pred)) %>%
   arrange(desc(error)) %>%
   select(season, episode, episode_name, imdb_rating, .pred, error)
 ```
-
+The model’s three least accurate predictions were “The Banker,” “The List,” and “Here Comes Treble.” “The Banker” had the largest error. The model predicted 8.16, but its actual rating was 6.8, an overprediction of 1.36 points. It underpredicted “The List” by 0.80 points and overpredicted “Here Comes Treble” by 0.74 points.
 ---
 
 ## Reflection
 
 **What was the most challenging part of building this model?**
 
-___________________________________________________________________________
-___________________________________________________________________________
+The most challenging part for me was keeping track of which dataset to use at each step. I had to fit both models using the training episodes and then use the same 47 test episodes to compare their predictions. Once I got both RMSE values, I could see that the new model did a little better, but the difference was small.
 
 **What did you learn about feature engineering?**
 
-___________________________________________________________________________
-___________________________________________________________________________
+I learned how to take something like dialogue and turn it into variables a model can use. I calculated the percentage of lines spoken by each main character and turned holiday mentions into yes-or-no indicators. I also saw how a shortcut can miss details. For example, using the season to represent whether Michael was there missed his return in the finale.
 
 **If you could add one more feature to improve the model, what would it be?**
 
-___________________________________________________________________________
+I would add a variable for whether an episode was a season finale. Finales often wrap up important storylines, so I’d want to see if including that information helps the model predict ratings more accurately.
 
 ---
 
