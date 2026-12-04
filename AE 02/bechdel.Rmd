@@ -1,6 +1,6 @@
 ---
 title: "AE 02 - Bechdel Test"
-author: "Your Name"
+author: "Dina Alarcon"
 date: "`r Sys.Date()`"
 output: 
   html_document:
@@ -84,7 +84,7 @@ How many movies are in our filtered dataset?
 
 **Fill in the blank using inline code:**
 
-There are `[your code here]` movies in our dataset.
+There are `r nrow(bechdel90_13)` movies in our dataset.
 
 **Hint:** Use inline R code with `nrow(bechdel90_13)` in your narrative text.
 
@@ -113,9 +113,9 @@ bechdel90_13 %>%
   count(binary)
 ```
 
-**How many movies passed the test?** [type your answer here]
+**How many movies passed the test?** 753 passed the test. 
 
-**How many failed?** [type your answer here]
+**How many failed?** 862 failed the test. 
 
 ---
 
@@ -150,20 +150,19 @@ You can answer in full sentences or bullet points — whatever helps you organiz
 
 **Your answer:**
 
-Movies that [type PASS or FAIL] the test have higher median budgets.
+Movies that FAIL the test have higher median budgets: about $48.4 million, compared with $31.1 million for movies that pass.
 
 **Task 2.2:** Which movies have higher median domestic gross: those that pass or fail?
 
 **Your answer:**
 
-Movies that [type PASS or FAIL] the test have higher median domestic gross.
+Movies that FAIL the test have higher median domestic gross: about $57.3 million, compared with $45.3 million for movies that pass.
 
 **Task 2.3:** What might explain these patterns?
 
 **Your answer:**
 
-[type your answer here]
-
+One possible explanation is that movies that fail the test have larger budgets, which could allow for more advertising and wider releases. This might help them earn more money. However, these results do not show that failing the Bechdel test causes higher earnings. Other factors, such as movie genre or star popularity, could also explain the pattern.
 ---
 
 ## Detailed Bechdel Test Results
@@ -179,9 +178,9 @@ Next, let's take a look at how median budget and gross vary by a more detailed i
 ## Exercise 3: Group by Detailed Test Results
 
 **Fill in the blank to group by `clean_test`:**
-```{r detailed-summary, eval = FALSE}
+```{r detailed-summary, eval = TRUE}
 bechdel90_13 %>%
-  group_by(___) %>%
+  group_by(clean_test) %>%
   summarise(
     med_budget = median(budget_2013),
     med_domgross = median(domgross_2013, na.rm = TRUE),
@@ -191,11 +190,11 @@ bechdel90_13 %>%
 
 **Task 3.1:** Which category has the highest median budget?
 
-**Your answer:** [type your answer here]
+**Your answer:** The notalk category has the highest median budget at $56,570,084
 
 **Task 3.2:** Which category has the highest median international gross?
 
-**Your answer:** [type your answer here]
+**Your answer:** The notalk category also has the highest median international gross at $123,102,194.
 
 ---
 
@@ -234,18 +233,17 @@ bechdel90_13 %>%
 
 **Task 4.1:** What is the movie with the highest ROI?
 
-**Your answer:** [type your answer here]
+**Your answer:** The movie with the highest ROI is Paranormal Activity.
 
 **Task 4.2:** What is its ROI value?
 
-**Your answer:** [type your answer here]
+**Your answer:** Paranormal Activity has an ROI of approximately 671.34, meaning its combined gross was about 671 times its budget, using the assignment’s formula.
 
 **Task 4.3:** Does this movie surprise you? Why or why not?
 
 **Your answer:**
 
-[type your answer here]
-
+Yes, this surprised me because I expected a big blockbuster to have the highest ROI. However, ROI compares earnings to the budget, so a movie does not need the highest total earnings to have the highest ROI.
 ---
 
 ## Visualizing ROI
@@ -264,7 +262,7 @@ ggplot(data = bechdel90_13,
   labs(
     title = "Return on investment vs. Bechdel test result",
     x = "Detailed Bechdel result",
-    y = "___",#Give this axis an appropriate title
+    y = "Return on investment (ROI)",#Give this axis an appropriate title
     color = "Binary Bechdel result"
   )
 ```
@@ -275,7 +273,7 @@ ggplot(data = bechdel90_13,
 
 **Your answer:**
 
-[type your answer here]
+This plot is difficult to interpret because a few movies have extremely high ROI values that stretch the y-axis. This makes the boxes look compressed near the bottom, so it is hard to compare their medians and spread.
 
 ---
 
@@ -290,13 +288,15 @@ bechdel90_13 %>%
 
 **Task 5.2:** How many movies have ROI greater than 400?
 
-**Your answer:** [type your answer here]
+**Your answer:** There are 3 movies with ROI greater than 400: Paranormal Activity, The Blair Witch Project, and El Mariachi.
 
 **Task 5.3:** What do you notice about the budgets of these high-ROI movies?
 
 **Your answer:**
 
-[type your answer here]
+All three movies had relatively small budgets, each under $1 million. Their earnings were much larger than their budgets, which explains their high ROI values.
+
+Exercise 6
 
 ---
 
@@ -311,7 +311,7 @@ ggplot(data = bechdel90_13,
   geom_boxplot() +
   labs(
     title = "Return on investment vs. Bechdel test result",
-    subtitle = "___", # Something about zooming in to a certain level
+    subtitle = "Zoomed in to ROI values from 0 to 15", # Something about zooming in to a certain level
     x = "Detailed Bechdel result",
     y = "Return on investment",
     color = "Binary Bechdel result"
@@ -334,19 +334,19 @@ ggplot(data = bechdel90_13,
 
 **Task 7.1:** Looking at the zoomed plot, which category has the highest median ROI?
 
-**Your answer:** [type your answer here]
+**Your answer:** The ok category has the highest median ROI, at approximately 4.2.
 
 **Task 7.2:** Do movies that pass the Bechdel test (binary = PASS) appear to have higher or lower ROI than those that fail?
 
 **Your answer:**
 
-[type your answer here]
+Movies that pass the Bechdel test appear to have a slightly higher median ROI than movies in each of the failing categories, although their distributions overlap considerably.
 
 **Task 7.3:** What does this suggest about the financial argument for including women in films?
 
 **Your answer:**
 
-[type your answer here]
+[This suggests that including women in films is compatible with strong financial returns. Movies that pass the test have a slightly higher median ROI in this dataset. However, this does not prove that passing the test causes higher returns.
 
 ---
 
@@ -355,23 +355,23 @@ ggplot(data = bechdel90_13,
 **Task 8.1:** Calculate the mean ROI (not median) for movies that pass vs. fail the Bechdel test.
 
 **Hint:** Use `group_by()` and `summarise()` like we did earlier, but with `mean()` instead of `median()`.
-```{r mean-roi, eval = FALSE}
+```{r mean-roi, eval=TRUE}
 bechdel90_13 %>%
-  group_by(___) %>%
+  group_by(binary) %>%
   summarise(
-    mean_roi = mean(___, na.rm = TRUE)
+    mean_roi = mean(roi, na.rm = TRUE)
   )
 ```
 
-**Mean ROI for PASS:** [type your answer here]
+**Mean ROI for PASS:** 7.994707 (approximately 7.99)
 
-**Mean ROI for FAIL:** [type your answer here]
+**Mean ROI for FAIL:** 8.362388 (approximately 8.36)
 
 **Task 8.2:** How do these means compare to the medians we saw earlier? Why might they be different?
 
 **Your answer:**
 
-[type your answer here]
+The means are higher than the medians shown earlier. Movies that fail have a slightly higher mean ROI, while the passing category had a higher median than each failing category. A few movies with extremely high ROI pull the means upward. The median is less affected by these outliers, so it better represents a typical movie’s ROI.
 
 ---
 

@@ -1,15 +1,15 @@
 ---
 title: "AE 01 - UN Votes"
-author: "Your Name"
+author: "Dina Alarcon"
 date: "`r Sys.Date()`"
 output: 
-  pdf_document:
-    toc: true
-    latex_engine: xelatex
   html_document:
     toc: true
     toc_float: true
     code_folding: show
+  pdf_document:
+    toc: true
+    latex_engine: xelatex
 ---
 
 ## Introduction
@@ -190,7 +190,7 @@ unvotes %>%
   nrow()
 ```
 
-**Answer:** There are [type your answer here] countries in the dataset.
+**Answer:** There are 200 countries in the dataset.
 
 **Task 1.2:** What are the unique vote options?
 ```{r unique-votes}
@@ -199,7 +199,7 @@ unvotes %>%
   distinct(vote)
 ```
 
-**Answer:** The vote options are: [type your answer here].
+**Answer:** The vote options are: No, yes and abstain.
 
 **Task 1.3:** What issue categories are included?
 ```{r unique-issues}
@@ -208,7 +208,7 @@ unvotes %>%
   distinct(issue)
 ```
 
-**Answer:** The issue categories are: [type your answer here]
+**Answer:** The issue categories are: Human rights, Economic development, Colonialism, Palestinian conflict, Arms control & disarmament, and Nuclear weapons & nuclear material.
 
 ---
 
@@ -273,22 +273,21 @@ You can answer in full sentences or bullet points — whatever helps you organiz
 
 **Your answer:**
 
-[type your answer here]
+The United Kingdom’s percentage of “Yes” votes stayed around 30% in the early years, then dropped slightly around the 1970s. It increased to about 50% around 2000 before decreasing again toward 2019.
 
 **Task 2.2:** Which country appears most consistent in its voting patterns across all issues? Which appears least consistent?
 
 **Your answer:**
 
-[type your answer here]
+The United Kingdom appears most consistent because its voting percentages generally change more gradually and stay within a narrower range. Turkey appears least consistent over time because its percentages show larger increases and decreases on several issues, especially colonialism and the Palestinian conflict.
 
 **Task 2.3:** On which issue do the three countries show the most similar voting patterns? On which issue do they differ the most?
 
 **Your answer:**
 
-Most similar: [type your answer here]
+Most similar: Nuclear weapons and nuclear material. All three countries show an increase in “Yes” votes early on, followed by a decline, with a smaller increase around the 2000s.
 
-Most different: [type your answer here]
-
+Most different: Palestinian conflict. Turkey’s “Yes” votes stay close to 100% for much of the period, while the United States drops to nearly 0%. The United Kingdom generally falls between them.
 ---
 
 ## Exercise 3: Modify the Countries
@@ -298,10 +297,10 @@ We can easily change which countries are being plotted by changing which countri
 **Note:** The country name should be spelled and capitalized exactly the same way as it appears in the data. See the [Appendix](#appendix) for a list of the countries in the data.
 
 **Task 3.1:** Modify the code to compare three different countries of your choice.
-```{r plot-custom-countries, message=FALSE, fig.width=10, fig.height=6, eval = FALSE, fig.alt="UPDATE THIS: write a one-sentence description of what your plot shows, for screen-reader accessibility."}
+```{r plot-custom-countries, message=FALSE, fig.width=10, fig.height=6, eval=TRUE, fig.alt="Percentage of Yes votes by Mexico, Canada, and Japan across six UN General Assembly issues from 1946 to 2019."}
 # Copy the code from above and modify the filter() line
 unvotes %>%
-  filter(country %in% c("___", "___", "___")) %>%  # Change these!
+  filter(country %in% c("Mexico", "Canada", "Japan")) %>% # Change these!
   mutate(year = year(date)) %>%
   group_by(country, year, issue) %>%
   summarize(percent_yes = mean(vote == "yes")) %>%
@@ -319,13 +318,13 @@ unvotes %>%
   )
 ```
 
-**Which countries did you choose?** [type your answer here]
+**Which countries did you choose?** I chose Mexico, Canada, and Japan.
 
 **Task 3.2:** Describe one interesting pattern you notice in your new plot.
 
 **Your answer:**
 
-[type your answer here]
+I noticed that Mexico had a higher percentage of “Yes” votes on human rights than Canada and Japan for most of the period. Mexico’s percentage reached nearly 100% around the 1990s, then decreased toward 2019.
 
 ---
 
@@ -334,10 +333,11 @@ unvotes %>%
 **Task 4.1:** Create a plot that shows voting patterns for ONLY the "Human rights" issue, but includes more countries.
 
 **Hint:** You'll need to add a `filter()` step for the issue, and modify the countries in the first `filter()`.
-```{r plot-human-rights, message=FALSE, fig.width=10, fig.height=6, eval = FALSE, fig.alt="UPDATE THIS: write a one-sentence description of what your plot shows, for screen-reader accessibility."}
+```{r plot-human-rights, message=FALSE, fig.width=10, fig.height=6, eval=TRUE, fig.alt="Percentage of Yes votes on human rights resolutions for Mexico, Canada, Japan, the United States, and the United Kingdom from 1946 to 2019."}
 unvotes %>%
-  filter(country %in% c("___", "___", "___", "___", "___")) %>%  # Choose 5 countries
-  filter(issue == "___") %>%  # Filter for Human rights
+  filter(country %in% c("Mexico", "Canada", "Japan",
+                        "United States", "United Kingdom")) %>%
+  filter(issue == "Human rights") %>%
   mutate(year = year(date)) %>%
   group_by(country, year) %>%
   summarize(percent_yes = mean(vote == "yes")) %>%
@@ -346,7 +346,7 @@ unvotes %>%
   geom_smooth(method = "loess", se = FALSE) +
   scale_y_continuous(labels = percent) +
   labs(
-    title = "___",  # Update title
+    title = "Percentage of 'Yes' Votes on Human Rights",
     subtitle = "1946 to 2019",
     y = "% Yes",
     x = "Year",
@@ -356,34 +356,37 @@ unvotes %>%
 
 **Describe what you see:**
 
-[type your answer here]
+Mexico had the highest percentage of “Yes” votes for most of the period, reaching almost 100% during the 1980s before declining. The United States generally had the lowest percentage from the 1970s onward. Canada, Japan, and the United Kingdom followed similar patterns, with an increase around the 1990s followed by a decline toward 2019.
 
 ---
 
 ## Exercise 5: Calculate Summary Statistics
 
 **Task 5.1:** Calculate the overall percentage of "yes" votes for each country across all issues and all years.
-```{r overall-yes-percent, eval = FALSE}
+```{r overall-yes-percent, eval=TRUE}
 country_yes_percent <- unvotes %>%
-  group_by(___) %>%
+  group_by(country) %>%
   summarize(
     total_votes = n(),
-    percent_yes = mean(vote == "___") * 100
+    percent_yes = mean(vote == "yes") * 100
   ) %>%
   arrange(desc(percent_yes))
 
 # View the top 10
 head(country_yes_percent, 10)
+
+# View the country with the lowest percentage
+tail(country_yes_percent, 1)
 ```
 
-**Which country has the highest overall percentage of "yes" votes?** [type your answer here]
+**Which country has the highest overall percentage of "yes" votes?** Seychelles had the highest overall percentage of “Yes” votes at approximately 97.96%.
 
-**Which has the lowest?** [type your answer here]
+**Which has the lowest?** Zanzibar had the lowest at 0%, but it only had one recorded vote in this dataset
 
 **Task 5.2:** Calculate the percentage of "yes" votes by issue, averaged across all countries and all years.
-```{r issue-yes-percent, eval = FALSE}
+```{r issue-yes-percent, eval=TRUE}
 issue_yes_percent <- unvotes %>%
-  group_by(___) %>%
+  group_by(issue) %>%
   summarize(
     percent_yes = mean(vote == "yes") * 100
   ) %>%
@@ -392,9 +395,9 @@ issue_yes_percent <- unvotes %>%
 issue_yes_percent
 ```
 
-**Which issue has the most "yes" votes on average?** [type your answer here]
+**Which issue has the most "yes" votes on average?** Palestinian conflict with 83.9% of yes votes.
 
-**Which has the least?** [type your answer here]
+**Which has the least?** Human rights had the least votes with 73.3%. 
 
 ---
 
